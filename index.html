@@ -50,6 +50,13 @@ main{display:grid;gap:14px;padding:14px;max-width:1200px;margin:auto}
 .cpy:hover{background:var(--ac);filter:brightness(1.1)}
 .bar button{display:inline-flex;align-items:center;gap:6px}
 .bar svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card h2 svg{width:17px;height:17px;vertical-align:-3px;margin-right:8px;stroke:var(--ac);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cpy{display:inline-flex;align-items:center}
+.cpy svg{width:13px;height:13px;margin:0 5px 0 0;vertical-align:0;stroke:#fff}
+.cpy.mini{float:right;margin:0 0 0 8px;padding:2px 7px;background:transparent;color:var(--ac);border:1px solid var(--ac);font-size:11px}
+.cpy.mini svg{margin:0;stroke:var(--ac)}
+.cpy.ok{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+.cpy.ok svg{stroke:#fff}
 </style>
 </head>
 <body>
@@ -140,7 +147,7 @@ function foodCard(){let h='<div class="card" style="--h:48"><h2>Makan sebelum pe
 $('form').addEventListener('input',calc);$('form').addEventListener('change',calc);
 $('rst').onclick=()=>{if(confirm('Kosongkan semua data input untuk pasien baru?')){build();scrollTo(0,0)}};
 $('mD').onclick=()=>setMode('dewasa');$('mA').onclick=()=>setMode('anak');
-$('res').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cpy');if(!b)return;const tx=DOCS[b.dataset.k];if(tx&&navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>{b.textContent='Tersalin';setTimeout(()=>{b.textContent='Salin'},1500)})});
+$('res').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cpy');if(!b)return;const d=DOCS[b.dataset.k];if(!d)return;copyText(b.dataset.r!==undefined?d.rows[+b.dataset.r]:d.tx,b)});
 $('prt').onclick=()=>print();
 $('smp').onclick=()=>{const s=mode==='anak'?{tgl:'2026-10-05',nama:'An. B',rm:'067890',lahir:'2024-03-10',jk:'Laki-laki',keluhan:'Nafsu makan kurang, sering batuk pilek, tampak pendek dibanding teman sebaya',dxmed:'Stunting (pendek/sangat pendek)',bb:10.4,tb:83.5,lila:13.5,cara:'Berdiri (TB)',edema:'Tidak',f0:'Roti putih [AP024]',w0:80,f1:'Telur ayam, dadar, masakan [HP001]',w1:60}:{nama:'Tn. A',rm:'012345',umur:55,jk:'Laki-laki',keluhan:'Sering haus, sering BAK, mudah lemas; BB turun 3 kg dalam 2 bulan',dxmed:'Diabetes Melitus tipe 2',bb:62,tb:165,lila:27,pu:27,alergi:'Alergi udang',f0:'Roti putih [AP024]',w0:80,f1:'Telur ayam, dadar, masakan [HP001]',w1:60};for(const k in s)$(k).value=s[k];calc()};
 
@@ -152,7 +159,10 @@ const pc=x=>Math.round(x*100+1e-9)+'%';
 const ok=(...a)=>a.every(x=>x!=null&&!Number.isNaN(x));
 const stat=i=>i<17?'Sangat kurus (IMT <17)':i<18.5?'Kurus (IMT 17–18,4)':i<25.05?'Normal (IMT 18,5–25)':i<27.05?'Gemuk / BB lebih (IMT 25,1–27)':'Obesitas (IMT >27)';
 
-const DOCS={};
+const DOCS={};const ICO={cppt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>',gizi:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'};
+function copyText(tx,b){const mini=b.classList.contains('mini'),old=b.innerHTML,done=()=>{b.classList.add('ok');b.innerHTML=ICO.ok+(mini?'':'Tersalin');setTimeout(()=>{b.innerHTML=old;b.classList.remove('ok')},1500)};
+ const fb=()=>{const a=document.createElement('textarea');a.value=tx;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();done()};
+ navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(tx).then(done,fb):fb()}
 function mkdocs(c){
  const gv=id=>{const e=$(id);return e?e.value.trim():''},B='[isi]',x=v=>v==null?'—':f(v,v%1?1:0),okd=s=>s&&!/^Lengkapi/.test(s);
  const kb=c.E!=null?`energi ${x(c.E)} kkal, protein ${x(c.P)} g, lemak ${x(c.Lm)} g, karbohidrat ${x(c.K)} g per hari${c.cair?', cairan '+c.cair:''}`+(c.metode?` (metode ${c.metode})`:''):B;
@@ -169,7 +179,7 @@ function mkdocs(c){
  ['D — Diagnosis gizi (PES)',dg,''],
  ['I — Intervensi gizi',`- Preskripsi diet: ${c.diet||B}\n- Bentuk makanan: ${c.bentuk||B}\n- Rute pemberian: ${c.rute||B}\n- Kebutuhan gizi: ${kb}\n- Prinsip diet: ${c.prinsip||B}\n- Intervensi (kode NCP): ${c.interv||B}`,''],
  ['M — Monitoring & evaluasi',`- Asupan: energi dan zat gizi (target 80–110% kebutuhan)\n- Antropometri: berat badan dan status gizi\n- Biokimia: parameter laboratorium terkait diagnosis ${B}\n- Fisik/klinis: tanda vital, keluhan saluran cerna, toleransi makan\n- Jadwal monitoring: ${B}\n- Hasil evaluasi: ${B}`,'']];
- const mk=(t,rows)=>{const tx=t+'\n'+rows.map(r=>r[0]+':\n'+r[1]).join('\n\n');DOCS[t]=tx;return [t,rows,tx]};
+ const mk=(t,rows)=>{const tx=t+'\n'+rows.map(r=>r[0]+':\n'+r[1]).join('\n\n');DOCS[t]={tx,rows:rows.map(r=>r[1])};return [t,rows,tx]};
  return [mk('CPPT — Catatan Perkembangan Pasien Terintegrasi (SOAP)',cp),mk('ASUHAN GIZI — Proses Asuhan Gizi Terstandar (ADIME)',ag)]}
 function intake(g,n,E,P,Lm,K){const oc=[];
  const kotor=g('bdasis').startsWith('Berat kotor'),oral={e:0,p:0,l:0,k:0,n:0},fr=[];
@@ -246,7 +256,7 @@ function calcA(){
  ...IN.cards,
  ['Preskripsi diet',[['Jenis diet',d?d.diet+(E!=null?` — ${f(E)} kkal/hari`+(P!=null?`, protein ${P} g`:''):''):'Pilih diagnosis medis',ref],['Bentuk makanan',bentuk||'—','Ref_Param & Ref_DietAnak; Permenkes 78/2013'],['Rute pemberian',km?km.c:'—','ESPEN; ESPGHAN'],['Prinsip diet',d?d.prinsip+alr:'—',ref]]]];
  o.push(...mkdocs({tgl:g('tgl'),nama:g('nama'),rm:g('rm'),umur:mo!=null?`${Math.floor(mo/12)} tahun ${mo%12} bulan`:'',jk,dxmed:g('dxmed'),keluhan:g('keluhan'),antro:[`BB ${bb!=null?f(bb,1)+' kg':'—'}, PB/TB ${tb!=null?f(tb,1)+' cm':'—'}, IMT ${imt!=null?f(imt,1)+' kg/m²':'—'}`,`status gizi: ${stT}`,`BB/U: ${ln(in5,zU,catU)}`,`PB/U atau TB/U: ${ln(in5||in18,zT,catT)}`,`BB/PB atau BB/TB: ${ln(in5,zW,catW)}`,`IMT/U: ${ln(in5||in18,zI,in5?catW:catI)}`],d:[d1,d2,d?d.pes:'',p4?p4.c:''],interv:d?d.intervensi:'',E,P,Lm,K,cair,metode:sp?'pendekatan khusus per kg BB':'AKG 2019',asupan:IN.sum,kec,diet:d?d.diet:'',bentuk,rute:km?km.c:'',prinsip:d?d.prinsip:'',alergi:al}));
- $('res').innerHTML=(g('nama')?`<div class="card" style="--h:200"><h2>${esc(g('nama'))}${g('rm')?' · RM '+esc(g('rm')):''}</h2><div class="s">${esc(g('tgl'))} · ${mo==null?'':Math.floor(mo/12)+' th '+mo%12+' bln · '}${esc(jk)}</div></div>`:'')+o.map(([t,rs,tx])=>`<div class="card${tx?' doc':''}" style="--h:${hue(t)}"><h2>${t}${tx?`<button class="cpy" data-k="${esc(t)}" type="button">Salin</button>`:''}</h2>`+rs.map(([k,v,s])=>`<div class="row"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('')+'</div>').join('');
+ $('res').innerHTML=(g('nama')?`<div class="card" style="--h:200"><h2>${esc(g('nama'))}${g('rm')?' · RM '+esc(g('rm')):''}</h2><div class="s">${esc(g('tgl'))} · ${mo==null?'':Math.floor(mo/12)+' th '+mo%12+' bln · '}${esc(jk)}</div></div>`:'')+o.map(([t,rs,tx])=>`<div class="card${tx?' doc':''}" style="--h:${hue(t)}"><h2>${tx?(t.startsWith('CPPT')?ICO.cppt:ICO.gizi):''}${t}${tx?`<button class="cpy" data-k="${esc(t)}" type="button" title="Salin seluruh kolom">${ICO.copy}Salin</button>`:''}</h2>`+rs.map(([k,v,s],ri)=>`<div class="row"><div class="k">${k}${tx?`<button class="cpy mini" data-k="${esc(t)}" data-r="${ri}" type="button" title="Salin bagian ini">${ICO.copy}</button>`:''}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('')+'</div>').join('');
 }
 function calc(){mode==='anak'?calcA():calcD()}
 function calcD(){
@@ -296,7 +306,7 @@ function calcD(){
  o.push(...IN.cards);
  o.push(['Preskripsi diet',[['Jenis diet',d?d.diet+(E!=null?` — ${f(E)} kkal/hari`+(P!=null?`, protein ${P} g`:''):''):'Pilih diagnosis medis',ref],['Bentuk makanan',bentuk||'—','Ref_Param & Ref_Diet; Permenkes 78/2013'],['Rute pemberian',km?km.c:'—','ESPEN; PERNEFRI 2011'],['Prinsip diet',d?d.prinsip+alr:'—',ref]]]);
  o.push(...mkdocs({tgl:g('tgl'),nama:g('nama'),rm:g('rm'),umur:u!=null?u+' tahun':'',jk,dxmed:g('dxmed'),keluhan:g('keluhan'),antro:[`BB ${bb!=null?f(bb,1)+' kg':'—'}, TB ${tb!=null?f(tb,1)+' cm':'—'}, IMT ${imt!=null?f(imt,1)+' kg/m²':'—'}, BB ideal ${bbi!=null?f(bbi,1)+' kg':'—'}`,`status gizi: ${sg||'—'}`].concat(pl!=null?[`LILA ${f(lila,1)} cm (${pc(pl)} dari standar)`]:[]),d:[d1,d2,d?d.pes:'',p4?p4.c:''],interv:d?d.intervensi:'',E,P,Lm,K,cair,metode,asupan:IN.sum,kec,diet:d?d.diet:'',bentuk,rute:km?km.c:'',prinsip:d?d.prinsip:'',alergi:al}));
- $('res').innerHTML=(g('nama')?`<div class="card" style="--h:200"><h2>${esc(g('nama'))}${g('rm')?' · RM '+esc(g('rm')):''}</h2><div class="s">${esc(g('tgl'))} · ${u!=null?u+' th · ':''}${esc(jk)}</div></div>`:'')+o.map(([t,rs,tx])=>`<div class="card${tx?' doc':''}" style="--h:${hue(t)}"><h2>${t}${tx?`<button class="cpy" data-k="${esc(t)}" type="button">Salin</button>`:''}</h2>`+rs.map(([k,v,s])=>`<div class="row"><div class="k">${k}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('')+'</div>').join('');
+ $('res').innerHTML=(g('nama')?`<div class="card" style="--h:200"><h2>${esc(g('nama'))}${g('rm')?' · RM '+esc(g('rm')):''}</h2><div class="s">${esc(g('tgl'))} · ${u!=null?u+' th · ':''}${esc(jk)}</div></div>`:'')+o.map(([t,rs,tx])=>`<div class="card${tx?' doc':''}" style="--h:${hue(t)}"><h2>${tx?(t.startsWith('CPPT')?ICO.cppt:ICO.gizi):''}${t}${tx?`<button class="cpy" data-k="${esc(t)}" type="button" title="Salin seluruh kolom">${ICO.copy}Salin</button>`:''}</h2>`+rs.map(([k,v,s],ri)=>`<div class="row"><div class="k">${k}${tx?`<button class="cpy mini" data-k="${esc(t)}" data-r="${ri}" type="button" title="Salin bagian ini">${ICO.copy}</button>`:''}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join('')+'</div>').join('');
 }
 </script>
 </body>
